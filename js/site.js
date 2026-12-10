@@ -295,3 +295,42 @@ if (form) form.addEventListener('submit', e => {
   e.preventDefault();
   toast('Modulo non attivo in questa anteprima');
 });
+
+/* moduli e pulsanti di prova (pagine nuove) */
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (!('mock' in f.dataset)) return;
+  e.preventDefault();
+  toast(f.dataset.mock || 'Modulo non attivo in questa anteprima');
+  const d = f.closest('dialog'); if (d) d.close();
+});
+$$('[data-toast]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); toast(b.dataset.toast); }));
+
+/* attività: filtro per periodo e finestra per il PDF */
+const actFilter = $('#actFilter');
+if (actFilter) actFilter.addEventListener('click', e => {
+  const t = e.target.closest('.tab'); if (!t) return;
+  actFilter.querySelectorAll('.tab').forEach(o => { o.classList.toggle('on', o === t); o.setAttribute('aria-pressed', o === t); });
+  $$('#acts .act').forEach(a => { a.hidden = t.dataset.f !== 'tutte' && a.dataset.s !== t.dataset.f; if (!a.hidden) a.classList.add('in'); });
+});
+const pdfDialog = $('#pdfDialog');
+if (pdfDialog){
+  $$('[data-pdf]').forEach(b => b.addEventListener('click', () => {
+    $('#dlName').textContent = b.dataset.pdf;
+    pdfDialog.showModal();
+  }));
+  pdfDialog.querySelector('.dl-x').addEventListener('click', () => pdfDialog.close());
+  pdfDialog.addEventListener('click', e => { if (e.target === pdfDialog) pdfDialog.close(); });
+}
+
+/* kit di classe: avviso fuori dal Piemonte */
+const kitReg = $('#kitReg');
+if (kitReg) kitReg.addEventListener('change', () => { $('#kitNote').hidden = !kitReg.value || kitReg.value === 'Piemonte'; });
+
+/* colori per tutti: simulazione daltonismo */
+const simBtn = $('#simBtn');
+if (simBtn) simBtn.addEventListener('click', () => {
+  const on = $('#swRow').classList.toggle('sim');
+  simBtn.setAttribute('aria-pressed', on);
+  simBtn.textContent = on ? 'Torna ai colori normali' : 'Prova a vedere come un daltonico';
+});
